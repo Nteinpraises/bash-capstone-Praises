@@ -48,3 +48,13 @@ main() {
 }
 
 main "$@"
+
+# Phone: exactly 9 digits, starting with 6 or 2
+valid_phone() {
+    [[ "$1" =~ ^[62][0-9]{8}$ ]]
+}
+
+# Email: something@something.something, no spaces or | characters
+valid_email() {
+    [[ "$1" =~ ^[^@[:space:]|]+@[^@[:space:]|]+\.[^@[:space:]|]+$ ]]
+}
