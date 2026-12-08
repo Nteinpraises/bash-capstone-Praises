@@ -139,4 +139,15 @@ cmd_search() {
     print_table <<< "$rows"
 }
 
+# delete ID: remove one contact through a temporary file
+cmd_delete() {
+    local id="${1:-}" tmp
+    [[ "$id" =~ ^[0-9]+$ ]] || die "delete needs a numeric ID, usage: delete ID"
+    id=$(( 10#$id ))    # so that 007 and 7 mean the same thing
+    grep -q "^$id|" "$DATA_FILE" || die "no contact with ID $id"
 
+    tmp=$(mktemp)
+    grep -v "^$id|" "$DATA_FILE" > "$tmp"
+    mv "$tmp" "$DATA_FILE"
+    echo "Deleted contact $id."
+}
