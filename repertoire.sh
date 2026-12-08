@@ -120,3 +120,23 @@ cmd_add() {
     echo "$id|$name|$phone|$email" >> "$DATA_FILE"
     echo "Added contact $id: $name."
 }
+
+# search WORD: case-insensitive search in name, phone and email
+cmd_search() {
+    (( $# == 1 )) || die "usage: search WORD"
+    local word="${1,,}" rows
+    [[ -n "$word" ]] || die "the search word cannot be empty"
+
+    # index() looks for plain text, so characters like . or * are not special
+    rows=$(valid_lines \
+        | awk -F'|' -v w="$word" 'index(tolower($2 "|" $3 "|" $4), w) { print }' \
+        | sort -t'|' -k2,2f)
+
+    if [[ -z "$rows" ]]; then
+        echo "No contact matches '$1'."
+        return
+    fi
+    print_table <<< "$rows"
+}
+
+
