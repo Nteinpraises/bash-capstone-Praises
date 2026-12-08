@@ -118,7 +118,7 @@ main() {
         list)   cmd_list ;;
         search) cmd_search "$@" ;;
         delete) cmd_delete "$@" ;;
-        help|-h|--help) usage ;;
+        help) usage ;;
         *) echo "Error: unknown command '$cmd'" >&2; usage >&2; exit 1 ;;
     esac
 }
