@@ -89,3 +89,34 @@ cmd_add() {
     echo "$id|$name|$phone|$email" >> "$DATA_FILE"
     echo "Added contact $id: $name."
 }
+
+# Print only valid lines: 4 fields, numeric ID, name, valid phone
+valid_lines() {
+    awk -F'|' '
+        NF == 4 && $1 ~ /^[0-9]+$/ && $2 != "" && $3 ~ /^[62][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]$/ { print }
+    ' "$DATA_FILE"
+}
+
+# add NAME PHONE [EMAIL]: validate, refuse duplicates, then append one line
+cmd_add() {
+    (( $# >= 2 && $# <= 3 )) || die "usage: add NAME PHONE [EMAIL] (quote names with spaces)"
+    local name="$1" phone="$2" email="${3:-}" id
+
+    [[ -n "${name// /}" ]] || die "the name cannot be empty"
+    [[ "$name" != *"|"* ]] || die "the name cannot contain the | character"
+    valid_phone "$phone" || die "the phone must be 9 digits starting with 6 or 2, got '$phone'"
+    if [[ -n "$email" ]]; then
+        valid_email "$email" || die "this does not look like an email: '$email'"
+    fi
+
+    # Refuse a phone number that is already in the file
+    if valid_lines | awk -F'|' -v p="$phone" '$3 == p { found = 1 } END { exit !found }'; then
+        die "the phone number $phone is already in the directory"
+    fi
+
+    # Next ID = highest existing ID + 1, so IDs are never reused after a delete
+    id=$(awk -F'|' '$1 ~ /^[0-9]+$/ && $1 + 0 > max { max = $1 + 0 } END { print max + 1 }' "$DATA_FILE")
+
+    echo "$id|$name|$phone|$email" >> "$DATA_FILE"
+    echo "Added contact $id: $name."
+}
